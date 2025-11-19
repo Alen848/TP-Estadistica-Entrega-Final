@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-commerce - Estadística II</title>
+    <link rel="stylesheet" href="./style.css">
+    <script src="app.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Sistema E-commerce - Estadística II</h1>
+            <p>Análisis estadístico de ventas en tiempo real</p>
+        </header>
+
+        <!-- Dashboard de Estadísticas -->
+        <section class="section">
+            <h2>Dashboard Estadístico</h2>
+            <div class="dashboard-cards">
+                <div class="card">
+                    <h3>Total Ventas</h3>
+                    <div class="value" id="totalVentas">0</div>
+                </div>
+                <div class="card">
+                    <h3>Promedio por Venta</h3>
+                    <div class="value" id="promedioVenta">$0</div>
+                </div>
+                <div class="card">
+                    <h3>Producto Más Vendido</h3>
+                    <div class="value" id="productoTop">-</div>
+                </div>
+                <div class="card">
+                    <h3>Desvío Estándar</h3>
+                    <div class="value" id="desvioEstandar">0</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Navegación por Pestañas -->
+        <div class="tabs">
+            <div class="tab active" onclick="showTab('ventas')">Registrar Venta</div>
+            <div class="tab" onclick="showTab('productos')">Productos</div>
+            <div class="tab" onclick="showTab('clientes')">Clientes</div>
+            <div class="tab" onclick="showTab('estadisticas')">Análisis</div>
+            <div class="tab" onclick="showTab('graficos')">Gráficos</div>
+        </div>
+
+        <!-- Pestaña: Registrar Venta -->
+        <div id="ventas" class="tab-content active">
+            <section class="section">
+                <h2>Registrar Nueva Venta</h2>
+                <form id="formVenta">
+                    <div class="form-group">
+                        <label for="cliente">Cliente:</label>
+                        <select id="cliente" required>
+                            <option value="">Seleccionar cliente...</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="producto">Producto:</label>
+                        <select id="producto" required>
+                            <option value="">Seleccionar producto...</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="cantidad">Cantidad:</label>
+                        <input type="number" id="cantidad" min="1" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="metodoPago">Método de Pago:</label>
+                        <select id="metodoPago" required>
+                            <option value="">Seleccionar método...</option>
+                            <option value="1">Tarjeta Crédito</option>
+                            <option value="2">Tarjeta Débito</option>
+                            <option value="3">Efectivo</option>
+                            <option value="4">Transferencia</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit">Registrar Venta</button>
+                    <button type="button" class="secondary" onclick="limpiarFormulario()">Limpiar</button>
+                </form>
+                <div id="mensajeVenta" class="mensaje"></div>
+            </section>
+        </div>
+
+        <!-- Pestaña: Productos -->
+        <div id="productos" class="tab-content">
+            <section class="section">
+                <h2>Gestión de Productos</h2>
+                <div class="form-group">
+                    <input type="text" id="buscarProducto" placeholder="Buscar producto por nombre..." 
+                           onkeyup="buscarProductos()">
+                </div>
+                <table id="tablaProductos">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Precio</th>
+                            <th>Stock</th>
+                            <th>Categoría</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </section>
+        </div>
+
+        <!-- Pestaña: Clientes -->
+        <div id="clientes" class="tab-content">
+            <section class="section">
+                <h2>Lista de Clientes</h2>
+                <table id="tablaClientes">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nombre</th>
+                            <th>Email</th>
+                            <th>Edad</th>
+                            <th>Zona</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </section>
+        </div>
+
+        <!-- Pestaña: Análisis Estadístico -->
+        <div id="estadisticas" class="tab-content">
+            <section class="section">
+                <h2>Análisis Estadístico Avanzado</h2>
+                
+                <div class="analisis-grid">
+                    <div class="analisis-card">
+                        <h3>Medias y Promedios</h3>
+                        <div class="analisis-item">
+                            <span>Ventas por día:</span>
+                            <strong id="promedioVentasDia">0</strong>
+                        </div>
+                        <div class="analisis-item">
+                            <span>Ventas por producto:</span>
+                            <strong id="promedioVentasProducto">0</strong>
+                        </div>
+                        <div class="analisis-item">
+                            <span>Ventas por cliente:</span>
+                            <strong id="promedioVentasCliente">0</strong>
+                        </div>
+                        <div class="analisis-item">
+                            <span>Monto promedio por día:</span>
+                            <strong id="promedioMontoDia">$0</strong>
+                        </div>
+                    </div>
+
+                    <div class="analisis-card">
+                        <h3>Desvíos Estándar</h3>
+                        <div class="analisis-item">
+                            <span>Ventas diarias:</span>
+                            <strong id="desvioVentasDiarias">0</strong>
+                        </div>
+                        <div class="analisis-item">
+                            <span>Montos de venta:</span>
+                            <strong id="desvioMontosVenta">0</strong>
+                        </div>
+                        <div class="analisis-item">
+                            <span>Coef. variación:</span>
+                            <strong id="coefVariacion">0%</strong>
+                        </div>
+                    </div>
+
+                    <div class="analisis-card">
+                        <h3>Correlaciones</h3>
+                        <div class="analisis-item">
+                            <span>Precio vs Cantidad:</span>
+                            <strong id="correlacionPrecioCantidad">0</strong>
+                        </div>
+                        <div class="analisis-item">
+                            <span>Interpretación:</span>
+                            <strong id="interpretacionCorrelacion">-</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="analisis-detalle">
+                    <h3>Ventas por Método de Pago</h3>
+                    <div id="ventasMetodoPago" class="detalle-lista"></div>
+                    
+                    <h3>Ventas por Día de la Semana</h3>
+                    <div id="ventasDiaSemana" class="detalle-lista"></div>
+                </div>
+                
+                <button onclick="cargarEstadisticasAvanzadas()">Actualizar Estadísticas</button>
+            </section>
+        </div>
+
+        <!-- Pestaña: Gráficos -->
+        <div id="graficos" class="tab-content">
+            <section class="section">
+                <h2>Visualizaciones Estadísticas</h2>
+                
+                <div class="graficos-grid">
+                    <div class="grafico-container">
+                        <h3>Ventas por Producto</h3>
+                        <canvas id="graficoVentasProducto"></canvas>
+                    </div>
+                    
+                    <div class="grafico-container">
+                        <h3>Ventas por Categoría</h3>
+                        <canvas id="graficoVentasCategoria"></canvas>
+                    </div>
+                    
+                    <div class="grafico-container">
+                        <h3>Ventas por Día</h3>
+                        <canvas id="graficoVentasDia"></canvas>
+                    </div>
+                    
+                    <div class="grafico-container">
+                        <h3>Correlación Precio vs Cantidad</h3>
+                        <canvas id="graficoCorrelacion"></canvas>
+                    </div>
+                    
+                    <div class="grafico-container">
+                        <h3>Ventas por Método de Pago</h3>
+                        <canvas id="graficoMetodoPago"></canvas>
+                    </div>
+                </div>
+                
+                <button onclick="cargarGraficos()">Actualizar Gráficos</button>
+            </section>
+        </div>
+
+        <!-- Historial de Ventas -->
+        <section class="section">
+            <h2>Historial de Ventas Recientes</h2>
+            <table id="tablaVentas">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Fecha</th>
+                        <th>Cliente</th>
+                        <th>Producto</th>
+                        <th>Cantidad</th>
+                        <th>Total</th>
+                        <th>Método Pago</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </section>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
